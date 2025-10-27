@@ -1,0 +1,479 @@
+{% extends "base.html" %}
+{% block title %}Posts{% endblock %}
+
+{% block content %}
+<div class="posts-container">
+  <!-- Header -->
+  <div class="posts-header fade-in">
+    <div class="text-center">
+      <h1 class="text-gradient">Posts</h1>
+      <p class="text-muted">Share your learnings and insights with your network</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Posts Feed -->
+    <div class="col-lg-8">
+      {% if posts %}
+        <div class="posts-feed">
+          {% for post in posts %}
+            <div class="post-card">
+              <div class="post-header">
+                <div class="post-avatar">
+                  {{ post.author.username[0].upper() }}
+                </div>
+                <div class="post-info">
+                  <h6 class="post-author">{{ post.author.username }}</h6>
+                  <small class="post-time">{{ post.created_at.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                </div>
+                {% if current_user.id == post.author_id %}
+                  <form method="post" action="{{ url_for('main.delete_post', post_id=post.id) }}" class="ms-auto">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Post">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+              <div class="post-content">
+                <h5 class="post-title">{{ post.title }}</h5>
+                <p class="post-body">{{ post.content }}</p>
+              </div>
+              <div class="post-actions">
+                <form method="post" action="{{ url_for('main.like_post', post_id=post.id) }}" class="d-inline me-3">
+                  <button type="submit" class="btn btn-sm {% if post.is_liked %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                    <i class="fas fa-heart me-1"></i> {{ post.like_count }} Like{{ 's' if post.like_count != 1 else '' }}
+                  </button>
+                </form>
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#comments-{{ post.id }}" aria-expanded="false" aria-controls="comments-{{ post.id }}">
+                  <i class="fas fa-comment me-1"></i> {{ post.comment_count }} Comment{{ 's' if post.comment_count != 1 else '' }}
+                </button>
+              </div>
+              <div class="collapse mt-3" id="comments-{{ post.id }}">
+                <div class="comments-section">
+                  {% if post.comments %}
+                    {% for comment in post.comments %}
+                      <div class="comment-item">
+                        <div class="comment-avatar">
+                          {{ comment.author.username[0].upper() }}
+                        </div>
+                        <div class="comment-content">
+                          <strong>{{ comment.author.username }}</strong>
+                          <small class="text-muted ms-2">{{ comment.created_at.strftime('%b %d, %I:%M %p') }}</small>
+                          <p>{{ comment.content }}</p>
+                        </div>
+                      </div>
+                    {% endfor %}
+                  {% else %}
+                    <p class="text-muted text-center">No comments yet. Be the first to comment!</p>
+                  {% endif %}
+                  <form method="post" action="{{ url_for('main.comment_post', post_id=post.id) }}" class="mt-3">
+                    {{ form.hidden_tag() }}
+                    <div class="input-group">
+                      {{ form.content(class="form-control", placeholder="Add a comment...") }}
+                      <button type="submit" class="btn btn-primary">Comment</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state fade-in">
+          <i class="fas fa-newspaper fa-4x text-muted mb-4"></i>
+          <h4 class="text-muted">No posts yet</h4>
+          <p class="text-muted">Connect with people or create your first post to see it here!</p>
+          <a href="{{ url_for('main.create_post') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Create Your First Post
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- Quick Actions -->
+      <div class="sidebar-card fade-in">
+        <div class="card-header">
+          <i class="fas fa-bolt me-2"></i>
+          Quick Actions
+        </div>
+        <div class="card-body">
+          <div class="quick-actions">
+            <a href="{{ url_for('main.create_post') }}" class="quick-action-btn">
+              <i class="fas fa-plus"></i>
+              <span>Create Post</span>
+            </a>
+            <a href="{{ url_for('main.explore') }}" class="quick-action-btn">
+              <i class="fas fa-search"></i>
+              <span>Find People</span>
+            </a>
+            <a href="{{ url_for('main.connections') }}" class="quick-action-btn">
+              <i class="fas fa-users"></i>
+              <span>Connections</span>
+            </a>
+            <a href="{{ url_for('main.messages') }}" class="quick-action-btn">
+              <i class="fas fa-envelope"></i>
+              <span>Messages</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tips Card -->
+      <div class="sidebar-card fade-in">
+        <div class="card-header">
+          <i class="fas fa-lightbulb me-2"></i>
+          Posting Tips
+        </div>
+        <div class="card-body">
+          <ul class="tips-list">
+            <li>Share your recent learnings and insights.</li>
+            <li>Ask questions to spark discussions.</li>
+            <li>Recommend useful resources or articles.</li>
+            <li>Celebrate your achievements and milestones.</li>
+            <li>Keep it positive and constructive!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.posts-container {
+  padding: 2rem 0;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.posts-header {
+  margin-bottom: 2rem;
+  padding: 2rem 1rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.posts-header h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.posts-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.post-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  padding: 1.5rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.post-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.post-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.2rem;
+  margin-right: 1rem;
+  flex-shrink: 0;
+}
+
+.post-info {
+  flex: 1;
+}
+
+.post-author {
+  margin: 0;
+  font-weight: 600;
+  color: #333;
+  font-size: 1rem;
+}
+
+.post-time {
+  color: #6c757d;
+  font-size: 0.85rem;
+}
+
+.post-content {
+  margin-bottom: 1rem;
+}
+
+.post-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 0.75rem;
+}
+
+.post-body {
+  color: #555;
+  line-height: 1.6;
+  font-size: 1rem;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.post-actions {
+  display: flex;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid #e9ecef;
+}
+
+.post-actions .btn {
+  border-radius: 20px;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.post-actions .btn:hover {
+  transform: translateY(-2px);
+}
+
+.post-actions .btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+}
+
+.post-actions .btn-outline-primary:hover {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: transparent;
+  color: white;
+}
+
+.post-actions .btn-outline-secondary {
+  border-color: #dee2e6;
+  color: #6c757d;
+}
+
+.post-actions .btn-outline-secondary:hover {
+  background: #f8f9fa;
+  border-color: #adb5bd;
+  color: #495057;
+}
+
+.comments-section {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-top: 1rem;
+}
+
+.comment-item {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: white;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+}
+
+.comment-item:last-of-type {
+  margin-bottom: 1rem;
+}
+
+.comment-avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.comment-content {
+  flex: 1;
+}
+
+.comment-content strong {
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.comment-content p {
+  margin: 0.25rem 0 0 0;
+  color: #555;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.sidebar-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+
+.sidebar-card .card-header {
+  background: #f8f9fa;
+  border-bottom: 2px solid #e9ecef;
+  padding: 1rem 1.5rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.sidebar-card .card-body {
+  padding: 1.5rem;
+}
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.quick-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #333;
+  transition: all 0.3s ease;
+  border: 1px solid #e9ecef;
+}
+
+.quick-action-btn:hover {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  text-decoration: none;
+}
+
+.quick-action-btn i {
+  font-size: 1.5rem;
+}
+
+.quick-action-btn span {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.tips-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tips-list li {
+  padding: 0.75rem 0;
+  padding-left: 1.5rem;
+  position: relative;
+  color: #555;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.tips-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #667eea;
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.empty-state i {
+  color: #dee2e6;
+}
+
+.empty-state h4 {
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.empty-state .btn {
+  margin-top: 1rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 25px;
+  font-weight: 600;
+}
+
+.empty-state .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-in forwards;
+  opacity: 1;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .posts-header h1 {
+    font-size: 2rem;
+  }
+  
+  .quick-actions {
+    grid-template-columns: 1fr;
+  }
+  
+  .post-actions {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+  .post-actions .btn {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.8rem;
+  }
+}
+</style>
+{% endblock %}
+

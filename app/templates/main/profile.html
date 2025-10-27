@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+{% block title %}Profile - {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+  <!-- Profile Header -->
+  <div class="profile-header fade-in">
+    <div class="profile-avatar">
+      {{ user.username[0].upper() }}
+    </div>
+    <div class="profile-info">
+      <h1 class="profile-name">{{ user.username }}</h1>
+      <p class="profile-meta">
+        {{ user.role|title }}
+        {% if user.department %}
+          <span class="text-muted">• {{ user.department }}</span>
+        {% endif %}
+      </p>
+    </div>
+    
+    {% if current_user.is_authenticated and current_user.id != user.id %}
+      <div class="profile-actions">
+        {% if connection_status == 'accepted' %}
+          <a class="btn btn-primary" href="{{ url_for('main.message_user', username=user.username) }}">
+            <i class="fas fa-envelope me-2"></i>Send Message
+          </a>
+        {% else %}
+          <span class="btn btn-outline-secondary disabled">
+            <i class="fas fa-user-lock me-2"></i>Connect to Message
+          </span>
+        {% endif %}
+        
+        <!-- Connection Button -->
+        {% if connection_status == 'accepted' %}
+          <span class="btn btn-success">
+            <i class="fas fa-user-check me-2"></i>Connected
+          </span>
+        {% elif connection_status == 'pending' %}
+          <span class="btn btn-warning">
+            <i class="fas fa-user-clock me-2"></i>Request Sent
+          </span>
+        {% elif connection_status == 'rejected' %}
+          <form method="post" action="{{ url_for('main.send_connection', username=user.username) }}" class="d-inline">
+            <button type="submit" class="btn btn-outline-primary">
+              <i class="fas fa-user-plus me-2"></i>Send Request Again
+            </button>
+          </form>
+        {% else %}
+          <form method="post" action="{{ url_for('main.send_connection', username=user.username) }}" class="d-inline">
+            <button type="submit" class="btn btn-outline-primary">
+              <i class="fas fa-user-plus me-2"></i>Connect
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="row g-4">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+      <!-- Skills Section -->
+      <div class="profile-section fade-in">
+        <h3 class="section-title">
+          <i class="fas fa-tools me-2"></i>Skills
+        </h3>
+        <div class="skills-container">
+          {% if user.skills %}
+            {% for skill in user.skills %}
+              <span class="skill-badge">{{ skill.name }}</span>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted">No skills listed yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Available Slots Section -->
+      <div class="profile-section fade-in">
+        <h3 class="section-title">
+          <i class="fas fa-calendar-alt me-2"></i>Available Sessions
+        </h3>
+        {% if available_slots %}
+          <div class="slots-container">
+            {% for slot in available_slots %}
+              <div class="slot-card">
+                <div class="slot-info">
+                  <h5 class="slot-time">{{ slot.start_time.strftime('%B %d, %Y at %I:%M %p') }}</h5>
+                  <p class="slot-duration">{{ slot.duration_minutes }} minutes</p>
+                </div>
+                <div class="slot-actions">
+                  {% if current_user.is_authenticated and current_user.id != user.id %}
+                    {% if connection_status == 'accepted' %}
+                      <a href="{{ url_for('main.book_slot', slot_id=slot.id) }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-calendar-plus me-1"></i>Request Booking
+                      </a>
+                    {% else %}
+                      <span class="btn btn-outline-secondary btn-sm disabled">
+                        <i class="fas fa-user-lock me-1"></i>Connect First
+                      </span>
+                    {% endif %}
+                  {% elif current_user.is_authenticated and current_user.id == user.id %}
+                    <span class="badge bg-secondary">Your slot</span>
+                  {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-sm">Login to book</a>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No available slots at the moment.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      {% if current_user.is_authenticated and current_user.id == user.id %}
+        <!-- Profile Edit Form -->
+        <div class="profile-card fade-in">
+          <div class="card-header">
+            <i class="fas fa-edit me-2"></i>
+            <span>Edit Profile</span>
+          </div>
+          <div class="card-body">
+            <form method="post">
+              {{ profile_form.hidden_tag() }}
+              <div class="form-group">
+                {{ profile_form.department.label(class="form-label") }}
+                {{ profile_form.department(class="form-control", value=user.department or '') }}
+                {% for err in profile_form.department.errors %}
+                  <div class="text-danger small">{{ err }}</div>
+                {% endfor %}
+              </div>
+              <div class="form-group">
+                {{ profile_form.role.label(class="form-label") }}
+                {{ profile_form.role(class="form-select", value=user.role) }}
+              </div>
+              <div class="form-group">
+                {{ profile_form.add_skill.label(class="form-label") }}
+                {{ profile_form.add_skill(class="form-control") }}
+                <small class="form-text">Type a skill and save to add it to your profile.</small>
+              </div>
+              <div class="d-grid">
+                {{ profile_form.submit_profile(class="btn btn-success") }}
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Add Availability Form -->
+        <div class="profile-card fade-in">
+          <div class="card-header">
+            <i class="fas fa-plus me-2"></i>
+            <span>Add Availability</span>
+          </div>
+          <div class="card-body">
+            <form method="post">
+              {{ add_slot_form.hidden_tag() }}
+              <div class="form-group">
+                <label class="form-label">Start Time</label>
+                {{ add_slot_form.start_time(class="form-control") }}
+              </div>
+              <div class="form-group">
+                {{ add_slot_form.duration_minutes.label(class="form-label") }}
+                {{ add_slot_form.duration_minutes(class="form-select") }}
+              </div>
+              <div class="d-grid">
+                {{ add_slot_form.submit(class="btn btn-primary") }}
+              </div>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+.profile-container {
+  padding: 2rem 0;
+}
+
+.profile-header {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.profile-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 2.5rem;
+  flex-shrink: 0;
+}
+
+.profile-info {
+  flex: 1;
+}
+
+.profile-name {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.profile-meta {
+  font-size: 1.1rem;
+  color: #666;
+  margin: 0;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Profile Sections */
+.profile-section {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+}
+
+/* Skills */
+.skills-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.skill-badge {
+  background: #e9ecef;
+  color: #333;
+  padding: 0.5rem 1rem;
+  border-radius: 25px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.skill-badge:hover {
+  background: #667eea;
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* Slots */
+.slots-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.slot-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1.5rem;
+  display: flex;
+  justify-content: between;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.slot-card:hover {
+  background: #e9ecef;
+  transform: translateY(-2px);
+}
+
+.slot-info {
+  flex: 1;
+}
+
+.slot-time {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 0.25rem;
+}
+
+.slot-duration {
+  color: #666;
+  margin: 0;
+}
+
+.slot-actions {
+  flex-shrink: 0;
+}
+
+/* Profile Cards */
+.profile-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.profile-card .card-header {
+  background: #f8f9fa;
+  border-bottom: 2px solid #e9ecef;
+  padding: 1rem 1.5rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.profile-card .card-body {
+  padding: 1.5rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-label {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 0.5rem;
+}
+
+.form-text {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .profile-header {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .profile-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .slot-card {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+</style>
+{% endblock %}

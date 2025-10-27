@@ -1,0 +1,525 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  <!-- Connection Notification -->
+  {% if pending_connections > 0 %}
+  <div class="alert alert-info alert-dismissible fade show" role="alert">
+    <i class="fas fa-user-friends me-2"></i>
+    You have <strong>{{ pending_connections }}</strong> pending connection request{{ 's' if pending_connections != 1 else '' }}!
+    <a href="{{ url_for('main.connections') }}" class="alert-link">View requests</a>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  {% endif %}
+
+  <!-- Booking Request Notification -->
+  {% if pending_booking_requests > 0 %}
+  <div class="alert alert-warning alert-dismissible fade show" role="alert">
+    <i class="fas fa-calendar-check me-2"></i>
+    You have <strong>{{ pending_booking_requests }}</strong> pending booking request{{ 's' if pending_booking_requests != 1 else '' }}!
+    <a href="{{ url_for('main.booking_requests') }}" class="alert-link">View requests</a>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  {% endif %}
+
+  <!-- Welcome Header -->
+  <div class="dashboard-header fade-in">
+    <h1>Welcome back, <span class="text-primary">{{ current_user.username }}</span>!</h1>
+    <p class="text-muted">Here's an overview of your learning journey</p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row mb-4 fade-in">
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-primary">
+          <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div class="stat-details">
+          <h3>{{ learning|length }}</h3>
+          <p>Learning Sessions</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-success">
+          <i class="fas fa-chalkboard-teacher"></i>
+        </div>
+        <div class="stat-details">
+          <h3>{{ providing|length }}</h3>
+          <p>Teaching Sessions</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-info">
+          <i class="fas fa-envelope"></i>
+        </div>
+        <div class="stat-details">
+          <h3>{{ unread_count }}</h3>
+          <p>Unread Messages</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-warning">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-details">
+          <h3>{{ pending_booking_requests }}</h3>
+          <p>Pending Requests</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+      <!-- Sessions I'm Learning -->
+      <div class="dashboard-card fade-in mb-4">
+        <div class="card-header">
+          <i class="fas fa-book-reader me-2"></i>
+          <span>Sessions I'm Learning</span>
+        </div>
+        <div class="card-body">
+          {% if learning %}
+            <div class="sessions-list">
+              {% for b in learning %}
+                <div class="session-item">
+                  <div class="session-avatar">
+                    {{ b.provided.username[0].upper() }}
+                  </div>
+                  <div class="session-details">
+                    <h6 class="mb-1">
+                      <a href="{{ url_for('main.profile', username=b.provided.username) }}" class="text-decoration-none">
+                        {{ b.provided.username }}
+                      </a>
+                    </h6>
+                    <p class="mb-1"><strong>Skill:</strong> {{ b.skill.name }}</p>
+                    <p class="mb-1"><strong>When:</strong> {{ b.slot.start_time.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    <p class="mb-1"><strong>Duration:</strong> {{ b.slot.duration_minutes }} minutes</p>
+                    <span class="badge bg-{{ 'success' if b.status == 'confirmed' else 'secondary' }}">{{ b.status }}</span>
+                    {% if b.google_meet_link %}
+                      <div class="meet-link mt-2">
+                        <a href="{{ b.google_meet_link }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                          <i class="fas fa-video me-1"></i>Join Google Meet
+                        </a>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+              <p class="text-muted">No upcoming sessions as a learner.</p>
+              <a href="{{ url_for('main.explore') }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-search me-1"></i>Find Mentors
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Sessions I'm Providing -->
+      <div class="dashboard-card fade-in">
+        <div class="card-header">
+          <i class="fas fa-chalkboard-teacher me-2"></i>
+          <span>Sessions I'm Providing</span>
+        </div>
+        <div class="card-body">
+          {% if providing %}
+            <div class="sessions-list">
+              {% for b in providing %}
+                <div class="session-item">
+                  <div class="session-avatar">
+                    {{ b.learner.username[0].upper() }}
+                  </div>
+                  <div class="session-details">
+                    <h6 class="mb-1">
+                      <a href="{{ url_for('main.profile', username=b.learner.username) }}" class="text-decoration-none">
+                        {{ b.learner.username }}
+                      </a>
+                    </h6>
+                    <p class="mb-1"><strong>Skill:</strong> {{ b.skill.name }}</p>
+                    <p class="mb-1"><strong>When:</strong> {{ b.slot.start_time.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    <p class="mb-1"><strong>Duration:</strong> {{ b.slot.duration_minutes }} minutes</p>
+                    <span class="badge bg-{{ 'success' if b.status == 'confirmed' else 'secondary' }}">{{ b.status }}</span>
+                    {% if b.google_meet_link %}
+                      <div class="meet-link mt-2">
+                        <a href="{{ b.google_meet_link }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                          <i class="fas fa-video me-1"></i>Join Google Meet
+                        </a>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <i class="fas fa-chalkboard fa-3x text-muted mb-3"></i>
+              <p class="text-muted">No upcoming sessions as a provider.</p>
+              <a href="{{ url_for('main.profile', username=current_user.username) }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus me-1"></i>Add Availability
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- Recent Messages -->
+      <div class="dashboard-card fade-in mb-4">
+        <div class="card-header">
+          <i class="fas fa-envelope me-2"></i>
+          <span>Recent Messages</span>
+          {% if unread_count > 0 %}
+            <span class="badge bg-danger ms-2">{{ unread_count }}</span>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          {% if recent_received %}
+            <div class="messages-preview">
+              {% for m in recent_received %}
+                <div class="message-preview-item">
+                  <div class="message-avatar">
+                    {{ m.sender.username[0].upper() }}
+                  </div>
+                  <div class="message-preview-content">
+                    <a href="{{ url_for('main.message_user', username=m.sender.username) }}" class="text-decoration-none">
+                      <strong>{{ m.sender.username }}</strong>
+                    </a>
+                    <p class="mb-0 text-muted">{{ m.body|safe|striptags|truncate(50) }}</p>
+                    <small class="text-muted">{{ m.timestamp.strftime('%b %d, %I:%M %p') }}</small>
+                  </div>
+                  {% if not m.is_read %}
+                    <span class="unread-dot"></span>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+            <div class="text-center mt-3">
+              <a href="{{ url_for('main.messages') }}" class="btn btn-outline-primary btn-sm w-100">
+                View All Messages
+              </a>
+            </div>
+          {% else %}
+            <div class="empty-state-small">
+              <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+              <p class="text-muted mb-0">No messages yet</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="dashboard-card fade-in">
+        <div class="card-header">
+          <i class="fas fa-bolt me-2"></i>
+          <span>Quick Actions</span>
+        </div>
+        <div class="card-body">
+          <div class="quick-actions">
+            <a href="{{ url_for('main.profile', username=current_user.username) }}" class="quick-action-btn">
+              <i class="fas fa-user-edit"></i>
+              <span>Edit Profile</span>
+            </a>
+            <a href="{{ url_for('main.explore') }}" class="quick-action-btn">
+              <i class="fas fa-search"></i>
+              <span>Find Mentors</span>
+            </a>
+            <a href="{{ url_for('main.connections') }}" class="quick-action-btn">
+              <i class="fas fa-users"></i>
+              <span>Connections</span>
+            </a>
+            <a href="{{ url_for('main.posts') }}" class="quick-action-btn">
+              <i class="fas fa-newspaper"></i>
+              <span>Posts</span>
+            </a>
+            <a href="{{ url_for('main.booking_requests') }}" class="quick-action-btn">
+              <i class="fas fa-calendar-check"></i>
+              <span>Booking Requests</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.dashboard-container {
+  padding: 2rem 0;
+}
+
+.dashboard-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.dashboard-header h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-in forwards;
+  opacity: 1;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Stats Cards */
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.5rem;
+}
+
+.stat-details h3 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #333;
+}
+
+.stat-details p {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+/* Dashboard Cards */
+.dashboard-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.dashboard-card .card-header {
+  background: #f8f9fa;
+  border-bottom: 2px solid #e9ecef;
+  padding: 1rem 1.5rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.dashboard-card .card-body {
+  padding: 1.5rem;
+}
+
+/* Sessions List */
+.sessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.session-item {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  transition: background 0.3s ease;
+}
+
+.session-item:hover {
+  background: #e9ecef;
+}
+
+.session-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.session-details {
+  flex: 1;
+}
+
+.session-details h6 {
+  font-weight: 600;
+  color: #333;
+}
+
+.session-details p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.meet-link {
+  margin-top: 0.5rem;
+}
+
+.meet-link .btn {
+  font-size: 0.8rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.meet-link .btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* Messages Preview */
+.messages-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.message-preview-item {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  position: relative;
+  transition: background 0.3s ease;
+}
+
+.message-preview-item:hover {
+  background: #e9ecef;
+}
+
+.message-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.message-preview-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.message-preview-content p {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.unread-dot {
+  width: 10px;
+  height: 10px;
+  background: #dc3545;
+  border-radius: 50%;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+/* Quick Actions */
+.quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.quick-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+.quick-action-btn:hover {
+  background: #e9ecef;
+  transform: translateY(-2px);
+  color: #667eea;
+}
+
+.quick-action-btn i {
+  font-size: 1.5rem;
+}
+
+.quick-action-btn span {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Empty States */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.empty-state-small {
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .stat-card {
+    margin-bottom: 1rem;
+  }
+  
+  .quick-actions {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+{% endblock %}

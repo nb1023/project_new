@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block title %}Create Post{% endblock %}
+
+{% block content %}
+<div class="create-post-container">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="create-post-card fade-in">
+        <div class="card-header">
+          <h3 class="mb-0"><i class="fas fa-pen me-2"></i>Create a New Post</h3>
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {{ form.hidden_tag() }}
+            
+            <div class="mb-4">
+              {{ form.title.label(class="form-label") }}
+              {{ form.title(class="form-control form-control-lg", placeholder="What's on your mind?") }}
+              {% if form.title.errors %}
+                <div class="text-danger mt-1">
+                  {% for error in form.title.errors %}
+                    <small>{{ error }}</small>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              <small class="form-text text-muted">Write a catchy title for your post</small>
+            </div>
+
+            <div class="mb-4">
+              {{ form.content.label(class="form-label") }}
+              {{ form.content(class="form-control", placeholder="Share your thoughts, learnings, or ask a question...") }}
+              {% if form.content.errors %}
+                <div class="text-danger mt-1">
+                  {% for error in form.content.errors %}
+                    <small>{{ error }}</small>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              <small class="form-text text-muted">Share your insights with your network</small>
+            </div>
+
+            <div class="d-grid gap-2">
+              {{ form.submit(class="btn btn-primary btn-lg") }}
+              <a href="{{ url_for('main.posts') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tips Card -->
+      <div class="tips-card fade-in">
+        <div class="tips-header">
+          <i class="fas fa-lightbulb me-2"></i>
+          <h5>Posting Tips</h5>
+        </div>
+        <div class="tips-body">
+          <ul class="tips-list">
+            <li><strong>Be Clear:</strong> Use a descriptive title that captures the main idea</li>
+            <li><strong>Add Value:</strong> Share insights, learnings, or helpful resources</li>
+            <li><strong>Stay Positive:</strong> Keep the tone constructive and encouraging</li>
+            <li><strong>Engage:</strong> Ask questions to spark meaningful discussions</li>
+            <li><strong>Format Well:</strong> Use line breaks for better readability</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.create-post-container {
+  padding: 2rem 0;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.create-post-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.create-post-card .card-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1.5rem;
+  border: none;
+}
+
+.create-post-card .card-header h3 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.5rem;
+}
+
+.create-post-card .card-body {
+  padding: 2rem;
+}
+
+.form-label {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.form-control {
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+}
+
+.form-control-lg {
+  font-size: 1.2rem;
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+}
+
+.form-control[rows] {
+  min-height: 150px;
+  resize: vertical;
+}
+
+.form-text {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  padding: 0.75rem 2rem;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.btn-outline-secondary {
+  border: 2px solid #e9ecef;
+  color: #6c757d;
+  padding: 0.75rem 2rem;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-secondary:hover {
+  background: #f8f9fa;
+  border-color: #adb5bd;
+  color: #495057;
+}
+
+.tips-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.tips-header {
+  background: #f8f9fa;
+  padding: 1rem 1.5rem;
+  border-bottom: 2px solid #e9ecef;
+  display: flex;
+  align-items: center;
+  color: #333;
+}
+
+.tips-header h5 {
+  margin: 0;
+  font-weight: 600;
+}
+
+.tips-header i {
+  color: #667eea;
+  font-size: 1.2rem;
+}
+
+.tips-body {
+  padding: 1.5rem;
+}
+
+.tips-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tips-list li {
+  padding: 0.75rem 0;
+  padding-left: 1.5rem;
+  position: relative;
+  color: #555;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.tips-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #667eea;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.tips-list li strong {
+  color: #333;
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-in forwards;
+  opacity: 1;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .create-post-card .card-body {
+    padding: 1.5rem;
+  }
+  
+  .create-post-card .card-header h3 {
+    font-size: 1.3rem;
+  }
+}
+</style>
+{% endblock %}
+
