@@ -260,10 +260,17 @@ def send_connection(username):
             existing.status = 'pending'
             existing.sender_id = current_user.id
             existing.recipient_id = recipient.id
+            existing.updated_at = datetime.utcnow()
             db.session.commit()
             flash("Connection request re-sent!", "success")
     else:
-        connection = Connection(sender_id=current_user.id, recipient_id=recipient.id, status='pending')
+        connection = Connection(
+            sender_id=current_user.id, 
+            recipient_id=recipient.id, 
+            status='pending',
+            created_at=datetime.utcnow(),
+            updated_at=datetime.utcnow()
+        )
         db.session.add(connection)
         db.session.commit()
         flash(f"Connection request sent to {recipient.username}!", "success")
@@ -279,6 +286,7 @@ def accept_connection(connection_id):
         abort(403)
     
     connection.status = 'accepted'
+    connection.updated_at = datetime.utcnow()
     db.session.commit()
     
     flash(f"You are now connected with {connection.sender.username}!", "success")
@@ -293,6 +301,7 @@ def reject_connection(connection_id):
         abort(403)
     
     connection.status = 'rejected'
+    connection.updated_at = datetime.utcnow()
     db.session.commit()
     
     flash("Connection request rejected.", "info")

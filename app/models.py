@@ -110,6 +110,7 @@ class Connection(db.Model):
     recipient_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     status = db.Column(db.String(20), default='pending', nullable=False)  # 'pending', 'accepted', 'rejected'
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
     recipient = db.relationship('User', foreign_keys=[recipient_id])
 

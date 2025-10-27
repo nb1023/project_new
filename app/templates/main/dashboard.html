@@ -25,7 +25,7 @@
 
   <!-- Welcome Header -->
   <div class="dashboard-header fade-in">
-    <h1>Welcome back, <span class="text-primary">{{ current_user.username }}</span>!</h1>
+    <h1>Welcome back, <span class="username-highlight">{{ current_user.username }}</span>!</h1>
     <p class="text-muted">Here's an overview of your learning journey</p>
   </div>
 
@@ -33,7 +33,7 @@
   <div class="row mb-4 fade-in">
     <div class="col-md-3">
       <div class="stat-card">
-        <div class="stat-icon bg-primary">
+        <div class="stat-icon stat-icon-primary">
           <i class="fas fa-graduation-cap"></i>
         </div>
         <div class="stat-details">
@@ -44,7 +44,7 @@
     </div>
     <div class="col-md-3">
       <div class="stat-card">
-        <div class="stat-icon bg-success">
+        <div class="stat-icon stat-icon-secondary">
           <i class="fas fa-chalkboard-teacher"></i>
         </div>
         <div class="stat-details">
@@ -55,7 +55,7 @@
     </div>
     <div class="col-md-3">
       <div class="stat-card">
-        <div class="stat-icon bg-info">
+        <div class="stat-icon stat-icon-accent">
           <i class="fas fa-envelope"></i>
         </div>
         <div class="stat-details">
@@ -66,7 +66,7 @@
     </div>
     <div class="col-md-3">
       <div class="stat-card">
-        <div class="stat-icon bg-warning">
+        <div class="stat-icon stat-icon-warning">
           <i class="fas fa-clock"></i>
         </div>
         <div class="stat-details">
@@ -272,6 +272,14 @@
   margin-bottom: 0.5rem;
 }
 
+.username-highlight {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 800;
+}
+
 .fade-in {
   animation: fadeIn 0.5s ease-in forwards;
   opacity: 1;
@@ -308,6 +316,28 @@
   justify-content: center;
   color: white;
   font-size: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.stat-icon:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.stat-icon-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-icon-secondary {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.stat-icon-accent {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+}
+
+.stat-icon-warning {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
 }
 
 .stat-details h3 {
@@ -332,12 +362,12 @@
 }
 
 .dashboard-card .card-header {
-  background: #f8f9fa;
-  border-bottom: 2px solid #e9ecef;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-bottom: none;
   padding: 1rem 1.5rem;
   font-weight: 600;
   font-size: 1.1rem;
-  color: #333;
+  color: white;
 }
 
 .dashboard-card .card-body {
@@ -483,12 +513,14 @@
   text-decoration: none;
   color: #333;
   transition: all 0.3s ease;
+  border: 2px solid transparent;
 }
 
 .quick-action-btn:hover {
-  background: #e9ecef;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   transform: translateY(-2px);
-  color: #667eea;
+  color: white;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
 }
 
 .quick-action-btn i {
